@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desafio Final - Sistema de Monitoreo - Submarino Nuclear</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<style>
+/* === PALETA DE COLORES NEÓN PERSONALIZADA === */
+:root {
+    --dark-bg: #0a192f;        /* Fondo principal oscuro (azul marino casi negro) */
+    --darker-bg: #061023;      /* Fondo de tarjetas aún más oscuro */
+    
+    --neon-blue: #00D8FF;      /* Azul Neón (Cielo) */
+    --neon-cyan: #14FFEC;      /* Turquesa/Celeste Neón */
+    --neon-green: #39FF14;     /* Verde Neón */
+    --neon-purple: #CC99FF;    /* Lila Claro Neón */
+    --neon-magenta: #FF00FF;   /* Color de contraste vibrante */
+
+    /* Colores de estado con glow neón */
+    --blue-status: #00BFFF;    /* Azul para "Muy cerca" */
+    --green-status: #00FF00;   /* Verde para "Cerca" */
+    --yellow-status: #FFFF00;   /* Amarillo para "Alejándose" */
+    --red-status: #FF4444;    /* Rojo para "Muy lejos" */
+    
+    --text-white: #e0e0e0;     /* Texto principal (gris claro neón) */
+}
+
+/* === ESTILOS BASE Y TIPOGRAFÍA === */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--dark-bg);
+    color: var(--text-white);
+    min-height: 100vh;
+}
+.navbar-brand {
+    font-weight: 700;
+    color: var(--neon-cyan) !important; /* Marca en cyan */
+    text-shadow: 0 0 8px var(--neon-cyan);
+}
+/* --- NUEVOS ESTILOS PARA EL NAV FIJO --- */
+
+/* 1. Define la clase para fijar la posición de la barra de navegación */
+.navbar-fixed-top {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: 1030; /* Asegura que esté por encima del resto del contenido */
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5); 
+}
+
+/* 2. Empuja el contenido del cuerpo hacia abajo para que no quede oculto bajo el nav */
+body {
+    padding-top: 56px; /* Ajusta este valor si tu barra de navegación tiene una altura diferente */
+}
+.iterations-counter {
+    font-family: 'Courier New', monospace;
+    font-size: 1.2rem;
+    color: var(--neon-cyan) !important;
+    text-shadow: 0 0 5px var(--neon-cyan);
+}
+.text-neon {
+    color: var(--neon-purple);
+    text-shadow: 0 0 5px var(--neon-purple);
+}
+
+/* === SECCIÓN MONITOR (ASCII ART) === */
+.submarine-display {
+    font-family: 'Courier New', monospace;
+    white-space: pre;
+    font-size: 14px;
+    line-height: 1.2;
+    color: var(--neon-cyan);
+    text-shadow: 0 0 10px var(--neon-cyan); /* Sombra intensa */
+    background-color: rgba(6, 16, 35, 0.6);
+    padding: 20px;
+    border-radius: 10px;
+    border: 2px solid var(--neon-cyan); /* Borde más grueso y cyan */
+    overflow-x: auto;
+}
+
+/* Glow para las secciones del submarino */
+.reactor-section, .comms-section, .oxygen-section {
+    transition: all 0.5s ease;
+}
+
+/* Colores de Estado con Glow */
+.status-blue { color: var(--blue-status); text-shadow: 0 0 8px var(--blue-status); }
+.status-green { color: var(--green-status); text-shadow: 0 0 8px var(--green-status); }
+.status-yellow { color: var(--yellow-status); text-shadow: 0 0 8px var(--yellow-status); }
+.status-red { color: var(--red-status); text-shadow: 0 0 8px var(--red-status); }
+
+/* Indicador de estado circular */
+.status-indicator {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 8px;
+    box-shadow: 0 0 10px currentColor; /* Glow dinámico */
+}
+/* -------------------------------------------------------------------------- */
+/* NAVBAR Y LINKS                             */
+/* -------------------------------------------------------------------------- */
+
+.nav-link {
+    color: var(--text-white) !important;
+    transition: color 0.3s, text-shadow 0.3s;
+    border-radius: 5px;
+}
+
+.nav-link:hover, .nav-link.active {
+    color: var(--neon-cyan) !important;
+    text-shadow: var(--glow-cyan);
+    background-color: rgba(0, 255, 255, 0.05);
+}
+/* === TARJETAS (CARDS) Y SECCIONES === */
+.card {
+    background-color: var(--darker-bg);
+    border: 1px solid var(--neon-cyan); /* Borde turquesa/cyan */
+    box-shadow: 0 0 25px rgba(20, 255, 236, 0.3); /* Sombra turquesa más fuerte */
+    color: var(--text-white);
+}
+
+.card-header {
+    background-color: rgba(163, 82, 244, 0.2); /* Fondo con tono lila */
+    border-bottom: 2px solid var(--neon-purple); /* Borde lila */
+    color: var(--neon-purple); /* Títulos en lila neón */
+    font-weight: 600;
+}
+
+.mission-info {
+    border-left: 5px solid var(--neon-purple); /* Borde lila */
+    padding-left: 15px;
+    text-align: justify;
+    background-color: rgba(0, 0, 0, 0.1);
+    padding: 10px;
+    border-radius: 5px;
+}
+
+/* === FORMULARIOS E INPUTS === */
+.form-control {
+    background-color: rgba(0, 0, 0, 0.4);
+    border-color: var(--neon-cyan);
+    color: var(--text-white);
+    transition: all 0.3s;
+}
+.form-control:focus {
+    box-shadow: 0 0 10px var(--neon-cyan);
+    border-color: var(--neon-cyan);
+    background-color: rgba(0, 0, 0, 0.6);
+}
+
+.input-group-text {
+    background-color: var(--darker-bg);
+    border-color: var(--neon-cyan);
+    color: var(--neon-purple); /* Texto en lila neón */
+}
+
+/* === PESTAÑAS (TABS) === */
+.nav-tabs .nav-link {
+    color: var(--text-white);
+    border: 1px solid transparent;
+    transition: all 0.3s;
+}
+.nav-tabs .nav-link.active {
+    color: var(--neon-green) !important;
+    background-color: var(--darker-bg) !important;
+    border-color: var(--neon-green) !important;
+    border-bottom-color: var(--darker-bg) !important;
+    text-shadow: 0 0 5px rgba(57, 255, 20, 0.7);
+}
+.nav-tabs .nav-link:hover {
+    color: var(--neon-cyan) !important;
+    border-color: var(--neon-cyan);
+}
+
+/* === BOTONES DE MÉTODO === */
+.method-btn {
+    font-weight: 600;
+    transition: all 0.3s;
+    text-shadow: 0 0 3px currentColor;
+}
+.method-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 20px rgba(20, 255, 236, 0.6); /* Sombra turquesa al hacer hover */
+}
+/* Estilos para los outline buttons usando las nuevas variables neón */
+.btn-outline-primary {
+    --bs-btn-color: var(--neon-blue);
+    --bs-btn-border-color: var(--neon-blue);
+    --bs-btn-hover-bg: var(--neon-blue);
+    --bs-btn-hover-color: var(--darker-bg);
+    --bs-btn-active-bg: var(--neon-blue);
+    --bs-btn-active-border-color: var(--neon-blue);
+}
+.btn-outline-success {
+    --bs-btn-color: var(--neon-green);
+    --bs-btn-border-color: var(--neon-green);
+    --bs-btn-hover-bg: var(--neon-green);
+    --bs-btn-hover-color: var(--darker-bg);
+    --bs-btn-active-bg: var(--neon-green);
+    --bs-btn-active-border-color: var(--neon-green);
+}
+.btn-outline-warning {
+    --bs-btn-color: var(--neon-cyan); /* Usamos cyan para la advertencia de método */
+    --bs-btn-border-color: var(--neon-cyan);
+    --bs-btn-hover-bg: var(--neon-cyan);
+    --bs-btn-hover-color: var(--darker-bg);
+    --bs-btn-active-bg: var(--neon-cyan);
+    --bs-btn-active-border-color: var(--neon-cyan);
+}
+.btn-outline-danger {
+    --bs-btn-color: var(--neon-magenta); /* Usamos magenta para el peligro */
+    --bs-btn-border-color: var(--neon-magenta);
+    --bs-btn-hover-bg: var(--neon-magenta);
+    --bs-btn-hover-color: var(--darker-bg);
+    --bs-btn-active-bg: var(--neon-magenta);
+    --bs-btn-active-border-color: var(--neon-magenta);
+}
+
+/* === ACORDEONES Y REPORTES === */
+.accordion-item {
+    background-color: var(--darker-bg) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.accordion-button {
+    background-color: var(--darker-bg) !important;
+    color: var(--text-white) !important;
+    font-weight: 600;
+}
+.accordion-button:not(.collapsed) {
+    color: var(--neon-cyan) !important;
+    background-color: rgba(20, 255, 236, 0.1) !important; /* Fondo sutil de neón cyan */
+    border-bottom: 1px solid var(--neon-cyan);
+    box-shadow: none;
+}
+
+/* Corrección para textos oscuros/secundarios */
+.accordion-body, 
+.table-dark, 
+.table-dark th, 
+.table-dark td, 
+.list-group-item, 
+.text-muted {
+    color: var(--text-white) !important;
+    opacity: 0.9;
+}
+
+/* Corrección específica para las tablas */
+.table-dark {
+    --bs-table-bg: rgba(0, 0, 0, 0.5); 
+    --bs-table-striped-bg: rgba(0, 0, 0, 0.7);
+    --bs-table-hover-bg: rgba(0, 0, 0, 0.8);
+    border-color: var(--neon-cyan); 
+}
+
+/* === ALERTS (NOTIFICACIONES) === */
+.alert-dark {
+    --bs-alert-color: var(--text-white);
+    --bs-alert-bg: rgba(0, 0, 0, 0.5);
+    --bs-alert-border-color: var(--neon-purple);
+    border-left: 5px solid var(--neon-purple); /* Borde lila */
+}
+.alert-info {
+    --bs-alert-color: var(--text-white);
+    --bs-alert-bg: rgba(0, 0, 0, 0.5);
+    --bs-alert-border-color: var(--neon-blue);
+    border-left: 5px solid var(--neon-blue); /* Borde azul */
+}
+.alert-warning {
+    --bs-alert-color: var(--darker-bg);
+    --bs-alert-bg: var(--neon-cyan); /* Advertencia en cyan brillante */
+    --bs-alert-border-color: var(--neon-cyan);
+    border-left: 5px solid var(--neon-cyan);
+    font-weight: 700;
+}
+.alert-success {
+    --bs-alert-color: var(--darker-bg);
+    --bs-alert-bg: var(--neon-green); /* Éxito en verde brillante */
+    --bs-alert-border-color: var(--neon-green);
+    border-left: 5px solid var(--neon-green);
+    font-weight: 700;
+}
+
+/* === REDES Y OTROS === */
+.network-icon {
+    font-size: 2rem;
+    color: var(--neon-magenta);
+    text-shadow: 0 0 8px var(--neon-magenta);
+    margin-right: 15px;
+}
+.badge {
+    text-shadow: 0 0 5px currentColor;
+    border-radius: 4px;
+    font-weight: 600;
+}
+
+@media (max-width: 768px) {
+    .submarine-display {
+        font-size: 10px;
+    }
+}
+.w-75-custom {
+  width: 75% !important;
+}
+</style>
+<body>
+    <!-- Barra de navegación -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark navbar-fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="bi bi-submarine me-2"></i>DESAFIO FINAL - METODOS NUMERICOS
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#solutions"><i class="bi bi-speedometer2 me-1"></i>Problemas</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#monitor"><i class="bi bi-calculator me-1"></i>Monitor</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#info"><i class="bi bi-calculator me-1"></i>Informe</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#teoria"><i class="bi bi-info-circle me-1"></i>Teoria</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#mission"><i class="bi bi-info-circle me-1"></i>Misión</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#network"><i class="bi bi-wifi me-1"></i>Redes</a>
+                    </li>
+                </ul>
+            </div>
+            
+        </div>
+        
+    </nav>
+    <div class="container">
+            <a class="navbar-brand" href="https://en.wikipedia.org/wiki/USS_San_Francisco_(SSN-810)">
+                <h2><i class="bi bi-submarine me-2"></i>Submarino Nuclear SSN-810 "NEPTUNO"</h2>
+            </a>
+            <p>PAMPA APAZA ROLY JOEL</p>
+            
+    </div>
+
+    <div class="container py-4">
+        
+
+        <!-- Sección de Soluciones Numéricas -->
+        <section id="solutions" class="mb-5">
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="mb-0"><i class="bi bi-calculator me-2"></i>Ejemplos Practicos</h3>
+                        </div>
+                        <div class="card-body">
+                            <ul class="nav nav-tabs" id="problemTabs" role="tablist">
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link active" id="reactor-tab" data-bs-toggle="tab" data-bs-target="#reactor-tab-pane" type="button">
+                                        <i class="bi bi-lightning-charge"></i> Reactor
+                                    </button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="comms-tab" data-bs-toggle="tab" data-bs-target="#comms-tab-pane" type="button">
+                                        <i class="bi bi-wifi"></i> Comunicación
+                                    </button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="oxygen-tab" data-bs-toggle="tab" data-bs-target="#oxygen-tab-pane" type="button">
+                                        <i class="bi bi-airplane"></i> Sistema ECOG
+                                    </button>
+                                </li>
+                            </ul>
+                            <div class="tab-content" id="problemTabsContent">
+                                <!-- Solución para el Reactor -->
+                                <div class="tab-pane fade show active" id="reactor-tab-pane" role="tabpanel">
+                                    <div class="row mt-3">
+                                        <div class="col-md-6">
+                                            <h4><i class="bi bi-lightning-charge-fill text-warning"></i> Fuga en Sistema de Refrigeración</h4>
+                                            <p class="mission-info">
+                                                El reactor nuclear del submarino utiliza un sistema de refrigeración por intercambio de 
+                                                calor con un fluido secundario. Sin embargo, los monitores de rendimiento han señalado una 
+                                                preocupante disminución en la eficiencia de la transferencia térmica dentro de este circuito 
+                                                secundario. Tras una investigación preliminar, se ha identificado la causa raíz: una microfisura 
+                                                en las tuberías del sistema. Esta pequeña fisura, aunque no representa una fuga masiva que 
+                                                comprometa la integridad estructural o el volumen del refrigerante de forma inmediata, 
+                                                sí permite una sutil pero constante pérdida de fluido. La ecuación no lineal que modela la 
+                                                transferencia de calor con fuga:
+                                                \[ Q = h \cdot A \cdot (T_{\text{reactor}} - T_{\text{refrigerante}}) \]
+                                                Necesitamos resolver para \( h \) cuando \( Q = Q_{\text{seguro}} \).
+                                            </p>
+                                            <div class="mb-3">
+                                                <label class="form-label">Parámetros:</label>
+                                                <div class="input-group mb-2">
+                                                    <span class="input-group-text">Q seguro</span>
+                                                    <input type="number" id="reactor-q" class="form-control" value="5000" step="100">
+                                                </div>
+                                                <div class="input-group mb-2">
+                                                    <span class="input-group-text">Área (A)</span>
+                                                    <input type="number" id="reactor-area" class="form-control" value="2.5" step="0.1">
+                                                </div>
+                                                <div class="input-group">
+                                                    <span class="input-group-text">ΔT</span>
+                                                    <input type="number" id="reactor-dt" class="form-control" value="300" step="10">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <h5>Método de Solución:</h5>
+                                            <div class="d-flex gap-2 mb-3">
+                                                <button class="btn btn-outline-primary method-btn" onclick="solveReactor('newton')">
+                                                    <i class="bi bi-arrow-repeat"></i> Newton-Raphson
+                                                </button>
+                                                <button class="btn btn-outline-success method-btn" onclick="solveReactor('secante')">
+                                                    <i class="bi bi-slash"></i> Secante
+                                                </button>
+                                                <button class="btn btn-outline-warning method-btn" onclick="solveReactor('biseccion')">
+                                                    <i class="bi bi-arrow-left-right"></i> Bisección
+                                                </button>
+                                            </div>
+                                            
+                                            <div class="alert alert-dark">
+                                                <h6>Resultado:</h6>
+                                                <p id="reactor-result">Coeficiente de transferencia (h): --</p>
+                                                <p class="iterations-counter">Iteraciones: <span id="reactor-iterations">0</span></p>
+                                                <p id="reactor-error">Error final: --</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Solución para Comunicaciones -->
+                                <div class="tab-pane fade" id="comms-tab-pane" role="tabpanel">
+                                    <div class="row mt-3">
+                                        <div class="col-md-6">
+                                            <h4><i class="bi bi-wifi text-info"></i> Fallo en Sistema de Comunicación</h4>
+                                            <p class="mission-info">
+                                                La boya de comunicaciones submarina se encuentra actualmente inmovilizada en el lecho marino, 
+                                                una situación crítica que impide la transmisión de datos vitales. Este atascamiento se debe 
+                                                a la combinación de una significativa resistencia hidrodinámica ejercida por las corrientes 
+                                                submarinas sobre la estructura de la boya y la tensión excesiva en su cable de anclaje. La resistencia
+                                                 hidrodinámica crea una fuerza de arrastre (Fd) que empuja la boya contra el fondo, para lograr el 
+                                                 desatasco y permitir que la boya ascienda a la superficie para cumplir su función, es imperativo 
+                                                 determinar el ángulo óptimo (θ) de aplicación de la fuerza de liberación. Este ángulo debe ser 
+                                                 cuidadosamente calculado para minimizar la fuerza de arrastre. La 
+                                                ecuación del ángulo óptimo para liberar el buoy:
+                                                \[ f(\theta) = T_{\text{cable}} \cdot \cos(\theta) - F_{\text{flotación}} = 0 \]
+                                                Donde necesitamos encontrar θ entre 0° y 90°.
+                                            </p>
+                                            <div class="mb-3">
+                                                <label class="form-label">Parámetros:</label>
+                                                <div class="input-group mb-2">
+                                                    <span class="input-group-text">Tensión cable</span>
+                                                    <input type="number" id="comms-tension" class="form-control" value="5000" step="100">
+                                                </div>
+                                                <div class="input-group">
+                                                    <span class="input-group-text">Flotación</span>
+                                                    <input type="number" id="comms-flotacion" class="form-control" value="3000" step="100">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <h5>Método de Solución:</h5>
+                                            <div class="d-flex gap-2 mb-3">
+                                                <button class="btn btn-outline-primary method-btn" onclick="solveComms('newton')">
+                                                    <i class="bi bi-arrow-repeat"></i> Newton-Raphson
+                                                </button>
+                                                <button class="btn btn-outline-success method-btn" onclick="solveComms('secante')">
+                                                    <i class="bi bi-slash"></i> Secante
+                                                </button>
+                                                <button class="btn btn-outline-warning method-btn" onclick="solveComms('biseccion')">
+                                                    <i class="bi bi-arrow-left-right"></i> Bisección
+                                                </button>
+                                            </div>
+                                            
+                                            <div class="alert alert-dark">
+                                                <h6>Resultado:</h6>
+                                                <p id="comms-result">Ángulo óptimo (θ): --</p>
+                                                <p class="iterations-counter">Iteraciones: <span id="comms-iterations">0</span></p>
+                                                <p id="comms-error">Error final: --</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Solución para Sistema ECOG -->
+                                <div class="tab-pane fade" id="oxygen-tab-pane" role="tabpanel">
+                                    <div class="row mt-3">
+                                        <div class="col-md-6">
+                                            <h4><i class="bi bi-airplane-fill text-success"></i> Fallo en Sistema ECOG</h4>
+                                            <p class="mission-info">
+                                                El Sistema de Control de Gases Oxigenados (ECOG) es un componente crítico diseñado 
+                                                para mantener la homeostasis atmosférica en entornos cerrados. Su función principal 
+                                                es regular la concentración de dióxido de carbono (CO2). Una disminución inesperada en 
+                                                la tasa de producción de oxígeno (G): Podría haber un error de calibración, un fallo en 
+                                                la lógica de control, o una incapacidad del sistema para adaptarse a las fluctuaciones 
+                                                en la carga de  CO2 se ve directamente comprometida. La persistencia de esta alta 
+                                                concentración de CO2 no solo afectará el rendimiento cognitivo y físico de la tripulación, 
+                                                manifestándose en síntomas como fatiga, mareos y confusión, sino que también representa 
+                                                un riesgo inminente para su salud a largo plazo y la capacidad operativa del submarino.
+                                                La concentración de CO₂ sigue la formula:
+                                                \[ \frac{dC}{dt} = r \cdot C \cdot \left(1 - \frac{C}{K}\right) - G_{\text{O₂}} \]
+                                                En equilibrio (\( \frac{dC}{dt} = 0 \)), resolvemos para C.
+                                            </p>
+                                            <div class="mb-3">
+                                                <label class="form-label">Parámetros:</label>
+                                                <div class="input-group mb-2">
+                                                    <span class="input-group-text">Tasa (r)</span>
+                                                    <input type="number" id="oxygen-r" class="form-control" value="0.1" step="0.01">
+                                                </div>
+                                                <div class="input-group mb-2">
+                                                    <span class="input-group-text">Capacidad (K)</span>
+                                                    <input type="number" id="oxygen-k" class="form-control" value="10000" step="100">
+                                                </div>
+                                                <div class="input-group">
+                                                    <span class="input-group-text">Generación O₂</span>
+                                                    <input type="number" id="oxygen-g" class="form-control" value="0.05" step="0.01">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <h5>Método de Solución:</h5>
+                                            <div class="d-flex gap-2 mb-3">
+                                                <button class="btn btn-outline-primary method-btn" onclick="solveOxygen('newton')">
+                                                    <i class="bi bi-arrow-repeat"></i> Newton-Raphson
+                                                </button>
+                                                <button class="btn btn-outline-success method-btn" onclick="solveOxygen('secante')">
+                                                    <i class="bi bi-slash"></i> Secante
+                                                </button>
+                                                <button class="btn btn-outline-warning method-btn" onclick="solveOxygen('biseccion')">
+                                                    <i class="bi bi-arrow-left-right"></i> Bisección
+                                                </button>
+                                            </div>
+                                            
+                                            <div class="alert alert-dark">
+                                                <h6>Resultado:</h6>
+                                                <p id="oxygen-result">Concentración CO₂ (ppm): --</p>
+                                                <p class="iterations-counter">Iteraciones: <span id="oxygen-iterations">0</span></p>
+                                                <p id="oxygen-error">Error final: --</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+        </section>
+
+        <!-- Sección de Monitor -->
+        <section id="monitor" class="mb-5">
+            <div class="row">
+                <div class="col-lg-8 mx-auto">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="mb-0"><i class="bi bi-speedometer2 me-2"></i>Monitor de Sistemas</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="submarine-display text-center mb-4">
+<span class="reactor-section" id="reactor-art">    _.-''-._
+    .'  ____  '.
+    /            \
+    |     0  0     |
+               |    0    0    |    REACTOR
+    |     0  0     |
+    |              |
+    |              |</span>
+<span class="comms-section" id="comms-art">    __/               \__
+    |__                __|
+    |    _____     |
+    |   /  °  \    |
+                    |  /   O   \   |    COMUNICACIÓN
+    | (    °    )  |
+    |  \       /   |
+    |   \_____/    |</span>
+<span class="oxygen-section" id="oxygen-art">    |______________|
+    (______________)
+    | ___ ____ ___ |
+    | |_| |__| |_| |
+                   | ___ ____ ___ |   SISTEMA ECOG
+    | |_| |__| |_| |
+    |______________|
+    (______________)
+    __\            /__
+    /   \          /   \
+    /_ ___\        /___ _\
+      \______/  
+     __/ || \__  
+     /    ||    \  
+   \__      __/
+   \____/</span></div>
+                            
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="d-flex align-items-center mb-3">
+                                        <div class="status-indicator bg-primary" id="reactor-indicator"></div>
+                                        <div>
+                                            <h5 class="mb-0">Reactor</h5>
+                                            <small class="text-muted" id="reactor-status">Estado: 🟢 Cerca</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="d-flex align-items-center mb-3">
+                                        <div class="status-indicator bg-warning" id="comms-indicator"></div>
+                                        <div>
+                                            <h5 class="mb-0">Comunicación</h5>
+                                            <small class="text-muted" id="comms-status">Estado: 🟡 Alejándose</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="d-flex align-items-center mb-3">
+                                        <div class="status-indicator bg-success" id="oxygen-indicator"></div>
+                                        <div>
+                                            <h5 class="mb-0">Sistema ECOG</h5>
+                                            <small class="text-muted" id="oxygen-status">Estado: 🔵 Muy cerca</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- Agrega esto dentro de la sección de soluciones, después del tab-content -->
+<div id="info" class="card mt-4 mb-5">
+    <div class="card-header">
+        <h4><i class="bi bi-clipboard2-data"></i> Informe de eficiencia de estos 3 metodos aplicados</h4>
+    </div>
+    <div class="card-body">
+        <div class="accordion" id="reportAccordion">
+            <!-- Reporte del Reactor -->
+            <div class="accordion-item bg-dark">
+                <h2 class="accordion-header">
+                    <button class="accordion-button bg-dark text-light" type="button" data-bs-toggle="collapse" data-bs-target="#reactorReport">
+                        <i class="bi bi-lightning-charge me-2"></i> Incidente en Sistema de Refrigeración del Reactor
+                    </button>
+                </h2>
+                <div id="reactorReport" class="accordion-collapse collapse show" data-bs-parent="#reportAccordion">
+                    <div class="accordion-body">
+                        <h5>Descripción del Incidente</h5>
+                        <p>Se detectó una microfisura en la junta de soldadura del circuito secundario de refrigeración, causando una pérdida del 8% en la eficiencia de transferencia térmica. El coeficiente de transferencia de calor (h) cayó de 6.67 a 5.92.</p>
+                        <h5 class="mt-4">Medidas Tomadas</h5>
+                        <ol>
+                            <li>Aislamiento automático del sector afectado mediante válvulas de seguridad</li>
+                            <li>Activación del circuito de refrigeración auxiliar</li>
+                            <li>Aplicación de sellante epóxico de alta resistencia (Temp-Resist 4000)</li>
+                            <li>Cálculo del nuevo coeficiente h mediante métodos numéricos</li>
+                        </ol>
+                        
+                        <h5 class="mt-4">Análisis de Métodos Numéricos</h5>
+                        <div class="table-responsive">
+                            <table class="table table-dark table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Método</th>
+                                        <th>Resultado</th>
+                                        <th>Iteraciones</th>
+                                        <th>Error Final</th>
+                                        <th>Tiempo (ms)</th>
+                                        <th>Eficiencia</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Newton-Raphson</td>
+                                        <td>6.666667</td>
+                                        <td>2</td>
+                                        <td>0.000000</td>
+                                        <td>1.2</td>
+                                        <td><span class="badge bg-success">Óptimo</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Secante</td>
+                                        <td>6.666667</td>
+                                        <td>2</td>
+                                        <td>0.000000</td>
+                                        <td>1.8</td>
+                                        <td><span class="badge bg-warning">Aceptable</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Bisección</td>
+                                        <td>6.667969</td>
+                                        <td>10</td>
+                                        <td>0.003906</td>
+                                        <td>3.5</td>
+                                        <td><span class="badge bg-secondary">Lento</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <img src="img/1.png" class="img-fluid w-75-custom mx-auto d-block" alt="Análisis Comunicaciones">
+                        
+                        </div>
+                        
+                        <div class="alert alert-info mt-3">
+                            <i class="bi bi-lightbulb"></i> <strong>Conclusión:</strong> El método Newton-Raphson demostró ser el más eficiente para este problema, convergiendo en solo 4 iteraciones. La disponibilidad de la derivada analítica y la naturaleza bien comportada de la función lo hacen ideal.
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Reporte de Comunicaciones -->
+            <div class="accordion-item bg-dark">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed bg-dark text-light" type="button" data-bs-toggle="collapse" data-bs-target="#commsReport">
+                        <i class="bi bi-wifi me-2"></i> Fallo en Sistema de Comunicaciones
+                    </button>
+                </h2>
+                <div id="commsReport" class="accordion-collapse collapse" data-bs-parent="#reportAccordion">
+                    <div class="accordion-body">
+                        <h5>Descripción del Incidente</h5>
+                        <p>El buoy de comunicaciones quedó atascado a 15 metros de profundidad debido a un enredo en el cable de liberación. La tensión del cable superó el 85% de su capacidad máxima.</p>
+                        <h5 class="mt-4">Medidas Tomadas</h5>
+                        <ol>
+                            <li>Activación del protocolo de liberación de emergencia</li>
+                            <li>Reducción de la velocidad a 3 nudos para minimizar tensión</li>
+                            <li>Cálculo del ángulo óptimo para liberación (θ)</li>
+                            <li>Uso de impulsores laterales para posicionamiento preciso</li>
+                        </ol>
+                        
+                        <h5 class="mt-4">Análisis de Métodos Numéricos</h5>
+                        <div class="table-responsive">
+                            <table class="table table-dark table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Método</th>
+                                        <th>Resultado</th>
+                                        <th>Iteraciones</th>
+                                        <th>Error Final</th>
+                                        <th>Tiempo (ms)</th>
+                                        <th>Eficiencia</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Newton-Raphson</td>
+                                        <td>53.13°</td>
+                                        <td>3</td>
+                                        <td>0.000292</td>
+                                        <td>1.5</td>
+                                        <td><span class="badge bg-warning">Preciso</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Secante</td>
+                                        <td>53.13°</td>
+                                        <td>3</td>
+                                        <td>0.000414</td>
+                                        <td>1.4</td>
+                                        <td><span class="badge bg-success">Óptimo</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Bisección</td>
+                                        <td>53.26°</td>
+                                        <td>10</td>
+                                        <td>0.003068</td>
+                                        <td>2.9</td>
+                                        <td><span class="badge bg-secondary">Lento</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <img src="img/2.png" class="img-fluid w-75-custom mx-auto d-block" alt="Análisis Comunicaciones">
+                        
+                        </div>
+                        
+                        <div class="alert alert-info mt-3">
+                            <i class="bi bi-lightbulb"></i> <strong>Conclusión:</strong> El método de la Secante mostró mejor rendimiento al no requerir cálculo de derivadas. La función coseno tiene derivada seno que se anula en 0, sin embargo es algo casi insignificante, tanto Secante como Newton-Raphson son optimos para este problema.
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Reporte de Sistema ECOG -->
+            <div class="accordion-item bg-dark">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed bg-dark text-light" type="button" data-bs-toggle="collapse" data-bs-target="#oxygenReport">
+                        <i class="bi bi-airplane me-2"></i> Fallo en Sistema ECOG
+                    </button>
+                </h2>
+                <div id="oxygenReport" class="accordion-collapse collapse" data-bs-parent="#reportAccordion">
+                    <div class="accordion-body">
+                        <h5>Descripción del Incidente</h5>
+                        <p>Cortocircuito en 2 de las 8 celdas electrolíticas redujo la producción de O₂ en 25%. Los niveles de CO₂ alcanzaron 4500 ppm (umbral crítico: 5000 ppm).</p>
+                        <h5 class="mt-4">Medidas Tomadas</h5>
+                        <ol>
+                            <li>Activación de candelas de clorato de sodio de emergencia</li>
+                            <li>Redistribución de carga a celdas restantes</li>
+                            <li>Cálculo de nueva concentración de equilibrio de CO₂</li>
+                            <li>Restricción de actividad física no esencial</li>
+                        </ol>
+                        
+                        <h5 class="mt-4">Análisis de Métodos Numéricos</h5>
+                        <div class="table-responsive">
+                            <table class="table table-dark table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Método</th>
+                                        <th>Resultado</th>
+                                        <th>Iteraciones</th>
+                                        <th>Error Final</th>
+                                        <th>Tiempo (ms)</th>
+                                        <th>Eficiencia</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Newton-Raphson</td>
+                                        <td>0.50</td>
+                                        <td>2</td>
+                                        <td>0.002027</td>
+                                        <td>1.7</td>
+                                        <td><span class="badge bg-success">Óptimo</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Secante</td>
+                                        <td>0.50</td>
+                                        <td>2</td>
+                                        <td>0.001928</td>
+                                        <td>2.1</td>
+                                        <td><span class="badge bg-warning">Aceptable</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Bisección</td>
+                                        <td>0.50</td>
+                                        <td>11</td>
+                                        <td>0.004883</td>
+                                        <td>3.8</td>
+                                        <td><span class="badge bg-secondary">Lento</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <img src="img/3.png" class="img-fluid w-75-custom mx-auto d-block" alt="Análisis Comunicaciones">
+                        
+                        </div>
+                        
+                        <div class="alert alert-info mt-3">
+                            <i class="bi bi-lightbulb"></i> <strong>Conclusión:</strong> Newton-Raphson fue nuevamente el más eficiente para esta ecuación logística. La derivada analítica disponible y la convexidad de la función permitieron convergencia rápida y estable.
+                        </div>
+                        
+                        <h5 class="mt-4">Acciones Correctivas</h5>
+                        <div class="alert alert-success">
+                            <i class="bi bi-check-circle"></i> <strong>Resoluón exitosa:</strong> Se repararon las celdas dañadas usando el kit de reparación E-447. La concentración de CO₂ se estabilizó en 3800 ppm en 1.2 horas.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="alert alert-warning mt-4">
+            <i class="bi bi-exclamation-triangle"></i> <strong>Recomendaciones:</strong> Para futuras operaciones, se sugiere implementar un sistema híbrido que utilice Newton-Raphson como método principal con fallback a Secante cuando la derivada sea cercana a cero.
+        </div>
+    </div>
+    
+</div>
+
+<!-- Sección de Comparación de Métodos (añadir después de las soluciones numéricas) -->
+<section id="comparison" class="mb-5">
+    <div class="card border-neon">
+        <div class="card-header">
+            <h3 class="mb-0"><i class="bi bi-bar-chart-line-fill"></i> Análisis Comparativo de Métodos Numéricos</h3>
+        </div>
+        <div class="card-body p-0">
+            <!-- Gráfica 1: Reactor -->
+            <div class="full-width-graph">
+                <div class="graph-caption p-3">
+                    <h5 class="text-neon">Problema 1: Transferencia de Calor en Reactor</h5>
+                     <img src="img/reactor_comparison.png" class="img-fluid w-75-custom mx-auto d-block" alt="Análisis Reactor">
+                
+                    <p class="text-light">Comparación de convergencia para encontrar el coeficiente <em>h</em>. Newton-Raphson (verde) alcanza la solución en 3 iteraciones, mientras que Bisección (morado) requiere 12.</p>
+                </div>
+               
+            </div>
+
+            <!-- Gráfica 2: Comunicaciones -->
+            <div class="full-width-graph mt-4">
+                <div class="graph-caption p-3">
+                    <h5 class="text-neon">Problema 2: Ángulo Óptimo de Boya</h5>
+                    <img src="img/comms_comparison.png" class="img-fluid w-75-custom mx-auto d-block" alt="Análisis Comunicaciones">
+                
+                    <p class="text-light">Comportamiento de los métodos al resolver la ecuación trigonométrica.  Newton-Raphson y Secante muestra mejor estabilidad cerca de θ = 0 donde la derivada se anula.</p>
+                </div>
+                
+            </div>
+
+            <!-- Gráfica 3: ECOG -->
+            <div class="full-width-graph mt-4">
+                <div class="graph-caption p-3">
+                    <h5 class="text-neon">Problema 3: Concentración de CO₂</h5>
+                    <img src="img/ecog_comparison.png" class="img-fluid w-75-custom mx-auto d-block" alt="Análisis ECOG">
+                
+                    <p class="text-light">Solución de la ecuación logística modificada. Newton-Raphson supera a los demás en velocidad, pero Secante es más robusto para valores iniciales lejanos.</p>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="teoria" class="mb-5">
+    <div class="card">
+        <div class="card-header">
+            <h3><i class="bi bi-book"></i> Fundamentos Teóricos: Raíces de ecuaciones</h3>
+        </div>
+        <div class="card-body">
+            <h4 class="text-primary">1. Ecuaciones No Lineales</h4>
+            <p>En ingeniería, muchas problemas se modelan con ecuaciones de la forma \(f(x) = 0\). Cuando no pueden resolverse analíticamente, usamos métodos numéricos iterativos.</p>
+            
+            <h4 class="text-primary mt-4">2. Métodos Implementados</h4>
+            <div class="accordion" id="theoryAccordion">
+                <!-- Newton-Raphson -->
+                <div class="accordion-item bg-dark">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button bg-dark text-light" type="button" data-bs-toggle="collapse" data-bs-target="#newtonTheory">
+                            <i class="bi bi-arrow-repeat"></i> Newton-Raphson
+                        </button>
+                    </h2>
+                    <div id="newtonTheory" class="accordion-collapse collapse show" data-bs-parent="#theoryAccordion">
+                        <div class="accordion-body">
+                            <p><strong>Ventajas:</strong> Convergencia cuadrática (rápida) cuando cerca de la raíz.</p>
+                            <p><strong>Limitaciones:</strong> Requiere conocer \(f'(x)\). Puede diverger si \(f'(x) \approx 0\).</p>
+                            <p><strong>Fórmula:</strong> \[ x_{n+1} = x_n - \frac{f(x_n)}{f'(x_n)} \]</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Secante -->
+                <div class="accordion-item bg-dark">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed bg-dark text-light" type="button" data-bs-toggle="collapse" data-bs-target="#secantTheory">
+                            <i class="bi bi-slash"></i> Método de la Secante
+                        </button>
+                    </h2>
+                    <div id="secantTheory" class="accordion-collapse collapse" data-bs-parent="#theoryAccordion">
+                        <div class="accordion-body">
+                            <p><strong>Ventajas:</strong> No requiere derivada. Convergencia superlineal (\(\approx 1.618\)).</p>
+                            <p><strong>Limitaciones:</strong> Elección sensible de puntos iniciales.</p>
+                            <p><strong>Fórmula:</strong> \[ x_{n+1} = x_n - f(x_n) \frac{x_n - x_{n-1}}{f(x_n) - f(x_{n-1})} \]</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Bisección -->
+                <div class="accordion-item bg-dark">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed bg-dark text-light" type="button" data-bs-toggle="collapse" data-bs-target="#bisectionTheory">
+                            <i class="bi bi-arrow-left-right"></i> Método de Bisección
+                        </button>
+                    </h2>
+                    <div id="bisectionTheory" class="accordion-collapse collapse" data-bs-parent="#theoryAccordion">
+                        <div class="accordion-body">
+                            <p><strong>Ventajas:</strong> Siempre converge si \(f(a) \cdot f(b) < 0\). Estable.</p>
+                            <p><strong>Limitaciones:</strong> Convergencia linal (lenta). Requiere intervalo inicial válido.</p>
+                            <p><strong>Fórmula:</strong> \[ c = \frac{a + b}{2}, \quad \text{actualiza } a \text{ o } b \text{ según signo de } f(c) \]</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="alert alert-info mt-4">
+                <i class="bi bi-lightbulb"></i> <strong>Selección del Método:</strong> Newton-Raphson es ideal cuando se dispone de la derivada y la función es suave. Secante es útil cuando la derivada es compleja. Bisección garantiza convergencia pero es ineficiente para aplicaciones en tiempo real.
+            </div>
+        </div>
+    </div>
+</section>
+        <!-- Sección de Información de Misión -->
+        <section id="mission" class="mb-5">
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="mb-0"><i class="bi bi-info-circle me-2"></i>Misión del SSN-810 "NEPTUNO"</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h4><i class="bi bi-compass"></i> Objetivos</h4>
+                                    <ul>
+                                        <li>Patrulla de disuasión estratégica en aguas internacionales</li>
+                                        <li>Monitoreo de actividad submarina no identificada</li>
+                                        <li>Prueba de nuevos sistemas de propulsión silenciosa</li>
+                                        <li>Investigación oceanográfica clasificada</li>
+                                    </ul>
+                                    
+                                    <h4 class="mt-4"><i class="bi bi-clock-history"></i> Especificaciones</h4>
+                                    <div class="table-responsive">
+                                        <table class="table table-dark table-sm">
+                                            <tbody>
+                                                <tr>
+                                                    <th>Eslora</th>
+                                                    <td>120 metros</td>
+                                                </tr>
+                                                <tr>
+                                                    <th>Manga</th>
+                                                    <td>12 metros</td>
+                                                </tr>
+                                                <tr>
+                                                    <th>Propulsión</th>
+                                                    <td>Reactores S9G, 2 hélices</td>
+                                                </tr>
+                                                <tr>
+                                                    <th>Profundidad Máx.</th>
+                                                    <td>Clasificado (600m+)</td>
+                                                </tr>
+                                                <tr>
+                                                    <th>Tripulación</th>
+                                                    <td>14 oficiales, 100 especialistas</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <h4><i class="bi bi-diagram-3"></i> Sistemas Principales</h4>
+                                    <div class="accordion" id="systemsAccordion">
+                                        <div class="accordion-item bg-dark">
+                                            <h2 class="accordion-header">
+                                                <button class="accordion-button bg-dark text-light" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne">
+                                                    <i class="bi bi-lightning-charge me-2"></i>Propulsión Nuclear
+                                                </button>
+                                            </h2>
+                                            <div id="collapseOne" class="accordion-collapse collapse show" data-bs-parent="#systemsAccordion">
+                                                <div class="accordion-body">
+                                                    Sistema de reactor de agua a presión con circuito primario y secundario. Capacidad para 20 años sin reabastecimiento.
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="accordion-item bg-dark">
+                                            <h2 class="accordion-header">
+                                                <button class="accordion-button collapsed bg-dark text-light" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo">
+                                                    <i class="bi bi-wifi me-2"></i>Comunicaciones
+                                                </button>
+                                            </h2>
+                                            <div id="collapseTwo" class="accordion-collapse collapse" data-bs-parent="#systemsAccordion">
+                                                <div class="accordion-body">
+                                                    Sistema ELF, boyas de comunicación emergentes, láser subacuático y radio VLF. Capacidad de transmisión hasta 1000 km de profundidad.
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="accordion-item bg-dark">
+                                            <h2 class="accordion-header">
+                                                <button class="accordion-button collapsed bg-dark text-light" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree">
+                                                    <i class="bi bi-airplane me-2"></i>Soporte Vital (ECOG)
+                                                </button>
+                                            </h2>
+                                            <div id="collapseThree" class="accordion-collapse collapse" data-bs-parent="#systemsAccordion">
+                                                <div class="accordion-body">
+                                                    Sistema Electroquímico de Generación de Oxígeno con capacidad para 180 días de operación autónoma. Filtros de CO₂ regenerativos.
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <h4 class="mt-4"><i class="bi bi-map me-2"></i> Posición Actual</h4>
+                                    <div class="alert alert-secondary">
+                                        <i class="bi bi-geo-alt"></i> Coordenadas clasificadas - Sector Pacífico Norte
+                                        <div class="progress mt-2">
+                                            <div class="progress-bar progress-bar-striped progress-bar-animated" style="width: 65%">
+                                                65% de misión completado
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección de Redes -->
+        <section id="network" class="mb-5">
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="mb-0"><i class="bi bi-wifi me-2"></i>Redes y Comunicaciones</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="d-flex align-items-center mb-4">
+                                        <i class="network-icon bi bi-broadcast"></i>
+                                        <div>
+                                            <h5 class="mb-0">Red Interna</h5>
+                                            <small class="text-muted">LAN del submarino</small>
+                                        </div>
+                                    </div>
+                                    <ul class="list-group list-group-flush bg-transparent">
+                                        <li class="list-group-item bg-transparent text-light d-flex justify-content-between">
+                                            <span>Ancho de banda</span>
+                                            <span class="badge bg-primary">10 Gbps</span>
+                                        </li>
+                                        <li class="list-group-item bg-transparent text-light d-flex justify-content-between">
+                                            <span>Dispositivos</span>
+                                            <span class="badge bg-primary">84 conectados</span>
+                                        </li>
+                                        <li class="list-group-item bg-transparent text-light d-flex justify-content-between">
+                                            <span>Seguridad</span>
+                                            <span class="badge bg-success">Nivel 4</span>
+                                        </li>
+                                    </ul>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="d-flex align-items-center mb-4">
+                                        <i class="network-icon bi bi-satellite"></i>
+                                        <div>
+                                            <h5 class="mb-0">Comms Externas</h5>
+                                            <small class="text-muted">Enlace con mando</small>
+                                        </div>
+                                    </div>
+                                    <ul class="list-group list-group-flush bg-transparent">
+                                        <li class="list-group-item bg-transparent text-light d-flex justify-content-between">
+                                            <span>Estado</span>
+                                            <span class="badge bg-warning">Intermitente</span>
+                                        </li>
+                                        <li class="list-group-item bg-transparent text-light d-flex justify-content-between">
+                                            <span>Último contacto</span>
+                                            <span class="badge bg-secondary">12:45:23 UTC</span>
+                                        </li>
+                                        <li class="list-group-item bg-transparent text-light d-flex justify-content-between">
+                                            <span>Protocolo</span>
+                                            <span class="badge bg-info">QUANTUM-ENC</span>
+                                        </li>
+                                    </ul>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="d-flex align-items-center mb-4">
+                                        <i class="network-icon bi bi-shield-lock"></i>
+                                        <div>
+                                            <h5 class="mb-0">Seguridad</h5>
+                                            <small class="text-muted">Protección de sistemas</small>
+                                        </div>
+                                    </div>
+                                    <div class="alert alert-warning">
+                                        <i class="bi bi-exclamation-triangle"></i> Alerta: Intento de intrusión detectado en puerto 443
+                                    </div>
+                                    <button class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-shield-check"></i> Activar Protocolo NEPTUNO
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    
+
+    <!-- Footer -->
+    <footer class="bg-dark text-center py-3">
+        <div class="container">
+            <div class="d-flex justify-content-center gap-3 mb-2">
+                <a href="#" class="text-light"><i class="bi bi-twitter"></i></a>
+                <a href="#" class="text-light"><i class="bi bi-facebook"></i></a>
+                <a href="#" class="text-light"><i class="bi bi-linkedin"></i></a>
+                <a href="#" class="text-light"><i class="bi bi-github"></i></a>
+            </div>
+            <small class="text-muted">DESAFIO FINAL - Sistema de Monitoreo del SSN-810 "NEPTUNO" | © 2025 Metodos Numericos</small>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="script.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    
+
+</body>
+
+</html>
