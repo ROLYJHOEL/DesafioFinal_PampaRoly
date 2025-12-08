@@ -1,4 +1,4 @@
-// Tolerancia global 
+// Tolerancia global  
         const TOLERANCE = 0.005;
 
         // Actualizar estado visual del submarino
